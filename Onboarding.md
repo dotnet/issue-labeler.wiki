@@ -1,14 +1,12 @@
-## Onboarding
-
 Repositories can onboard the issue-label by configuring the necessary settings in the repository and creating the necessary GitHub workflows using the reference examples below. Once the workflows are merged into the repository, only a few steps are necessary to train and promote the models for predictions to begin. The entire process typically takes less than 2 hours for very large repositories.
 
-### Required GitHub Actions settings
+## Required GitHub Actions settings
 
 Using the issue-labeler workflows requires some settings in GitHub to be configured before onboarding can be completed.
 
 Starting from the repository to be onboarded, navigate to **Settings > Actions > General** (https://github.com/org/repo/settings/actions).
 
-#### Actions permissions
+### Actions permissions
 
 These are the only settings required for running the issue-labeler workflows.
 
@@ -17,7 +15,7 @@ These are the only settings required for running the issue-labeler workflows.
     * **Allow specified actions and reusable workflows:** `dotnet/issue-labeler/.github/workflows/*`
 * Click **Save**
 
-#### Approval for running fork pull request workflows from contributors
+### Approval for running fork pull request workflows from contributors
 
 _While unrelated to issue-labeler_, it is recommended to select **Require approval for all external contributors**. If a pull request from an external contributor prompts for approving its workflow runs, the PR's code should be thoroughly reviewed before approving the workflow run, as there are security implications to consider and it is not typical for pull requests to require such approvals unless the PR is expected to introduce new GitHub workflows.
 
@@ -27,15 +25,15 @@ Reference documentation:
 * [Security hardening for GitHub Actions - GitHub Docs](https://docs.github.com/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#using-codeowners-to-monitor-changes)
 * [Keeping your GitHub Actions and workflows secure Part 1: Preventing pwn requests | GitHub Security Lab](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/)
 
-#### Workflow permissions
+### Workflow permissions
 
 _While unrelated to issue-labeler_, it is recommended to disable **Allow GitHub Actions to create and approve pull requests** unless the repository has explicitly configured a workflow for such purpose.
 
-### GitHub Workflows to add
+## GitHub Workflows to add
 
 With the required GitHub Actions settings configured, the issue-labeler can be onboarded by adding the following workflow files into your repository. This is entirely self-service.
 
-#### `/.github/workflows/labeler-train.yml`
+### `/.github/workflows/labeler-train.yml`
 
 This single workflow is manually triggered from the Actions page, and each of the following steps can be enabled or disabled each time it's run.
 
@@ -113,7 +111,7 @@ jobs:
       threshold: 0.40
 ```
 
-#### `/.github/workflows/labeler-promote.yml`
+### `/.github/workflows/labeler-promote.yml`
 
 This workflow can promote issue and/or pull request models into the `LIVE` cache slot to be used by predictions. The approach of training new models into a `staging` slot is that the new model can be tested without disrupting ongoing labeling in the repository. Once a new model is confirmed to meet expectations, it can be promoted.
 
@@ -162,7 +160,7 @@ jobs:
       backup_cache_key: ${{ inputs.backup_cache_key }}
 ```
 
-#### `/.github/workflows/labeler-predict-issues.yml`
+### `/.github/workflows/labeler-predict-issues.yml`
 
 Predict labels for issues as they are opened in the repository. This workflow can also be triggered manually to label ranges of issue numbers.
 
@@ -201,7 +199,7 @@ jobs:
       default_label: "needs-area-label"
 ```
 
-#### `/.github/workflows/labeler-predict-pulls.yml`
+### `/.github/workflows/labeler-predict-pulls.yml`
 
 Predict labels for pull requests as they are opened in the repository. This workflow can also be triggered manually to label ranges of pull request numbers.
 
@@ -251,7 +249,7 @@ jobs:
       default_label: "needs-area-label"
 ```
 
-#### `/.github/workflows/labeler-cache-retention.yml`
+### `/.github/workflows/labeler-cache-retention.yml`
 
 Restores the Predictor app and the prediction models from cache, failing if any of the cache entries is missing. This workflow should be called on a daily cron schedule.
 
@@ -271,7 +269,7 @@ jobs:
     uses: dotnet/issue-labeler/.github/workflows/cache-retention.yml@3fe21fbd027653d2263d259333b154d33c157572 # v1.0.0
 ```
 
-#### `/.github/workflows/labeler-build-predictor.yml`
+### `/.github/workflows/labeler-build-predictor.yml`
 
 This workflow will rebuild the Predictor app into the GitHub Action Cache if it gets evicted from cache and prediction jobs start failing.
 
@@ -298,7 +296,7 @@ jobs:
 
 With the required GitHub Actions settings configured and the above workflows merged, the prediction workflows will begin trying to run each time a new issue or pull request is opened. Those workflows will fail until a model has been trained and promoted.
 
-### Training the models
+## Training the models
 
 To train the issue and pull models, navigate to the Actions page for the repository and select **Labeler: Train Models** in the list of workflows on the left.
 
@@ -308,7 +306,7 @@ Click the **Run workflow** button to start the training process. Progress can be
 
 Once the workflow completes, the result will be a pair of models saved into the GitHub Action Cache using a 'staging' cache key suffix. There will also be data files saved into the GitHub Action Cache, also using the 'staging' cache key suffix. And the Predictor app is also built and saved into the GitHub Action Cache for use by the prediction workflows.
 
-#### Reviewing the test results
+### Reviewing the test results
 
 Within the workflow run's details, the `test-issues` and `test-pulls` steps can be reviewed for confirming the model can predict labels with acceptable accuracy. Click on `test-issues` or `test-pulls` within the `labeler-train` job.
 
@@ -323,7 +321,7 @@ The results show:
 
 Teams have typically been pleased when the issue-labeler is able to achieve **65%+ Matches**, with the remainder split between **Mismatches** and **No Prediction**. If your repository's results are less favorable than 65% Matches, it is recommended you review your existing issues' and pulls' labels to ensure they are labeled accurately. After refining labels, the **Labeler: Train Models** workflow can be re-run to review the new results.
 
-### Promoting the models
+## Promoting the models
 
 Once models are trained with favorable results, they can be promoted into the **LIVE** cache entries to be consumed by the prediction workflows. From the Actions page, select **Labeler: Promote Models** in the list of workflows on the left.
 
@@ -331,7 +329,7 @@ A blue banner will be displayed indicating, "This workflow has a `workflow_dispa
 
 The promotion workflow offers the ability to create a backup of any existing 'LIVE' models. If needed, the promotion workflow can promote from the 'backup' key suffix back into 'LIVE'.
 
-### Cache retention
+## Cache retention
 
 The cache retention workflow that was added is configured to run on a daily schedule, ensuring that the Predictor app and trained models are restored from cache at least once daily to prevent cache evictions after 7 days of no use.
 
@@ -339,7 +337,7 @@ It is recommended to manually run the cache retention workflow after onboarding 
 
 From the Actions page, select **Labeler: Cache Retention** from the list of workflows on the left. Choose **Run workflow** and click the **Run workflow** button.
 
-### Predict issue and pull labels
+## Predict issue and pull labels
 
 The **Labeler: Predict Issue Labels** and **Labeler: Predict Pull Labels** workflows can be invoked manually through GitHub's Actions page, and they will also run automatically when new issues and pull requests are opened.
 
