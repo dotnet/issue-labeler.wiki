@@ -28,4 +28,4 @@ The files to be edited are:
 6. `train-issues.yml`
 7. `train-pulls.yml`
 
-**Merge those file updates and capture this new commit SHA.** This will be referred to as **SHA B** below.
+**Merge those file updates and capture this new commit SHA.** This will be referred to as **SHA B** below. See [Staging the v1.0.1 release (dotnet/issue-labeler#89)](https://github.com/dotnet/issue-labeler/pull/89) for an example of where this step of the release process was completed. In this example, **SHA B** is `68a3df3b6444ec3e2a37af4d5e2569df1d45201d`.
