@@ -21,3 +21,11 @@ High volume repositories with stable labels can go years without the need for re
 
 Teams may be tempted to use a cron schedule to automate retraining on a regular bases, but this must not be done. Training must remain a human-triggered event with review of the test data before promotion into usage.
 
+## Why do references to the issue-labeler's workflows use full length SHAs?
+
+When [onboarding](https://github.com/dotnet/issue-labeler/wiki/Onboarding), the workflows added that invoke the issue-labeler reference "reusable workflows" in the dotnet/issue-labeler repository using the full length commit SHA for the associated issue-labeler version.
+
+* Reusable workflows can be referenced using either tags or full length commit SHAs
+* GitHub's [Security hardening for GitHub Actions](https://docs.github.com/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#using-third-party-actions) documentation recommends pinning to the commit SHA as the most secure approach, and we adhere to that guidance
+* The short SHA is not supported by GitHub in this context, and the full length SHA must be used
+
