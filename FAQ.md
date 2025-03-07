@@ -1,5 +1,3 @@
-# Frequently Asked Questions
-
 ## When should models be retrained?
 
 Models should be retrained based on newly downloaded data when any of these conditions are true:
