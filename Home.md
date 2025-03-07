@@ -1,5 +1,3 @@
-# Issue Labeler Components
-
 The Issue Labeler comprises several GitHub workflows and backing applications that orchestrate the process of training a repository's model, testing the model against existing data, and automatically performing predictions.
 
 ## Downloader
