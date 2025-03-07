@@ -17,7 +17,7 @@ Each of the workflow files created during [[Onboarding]] needs to be updated to 
 5. `labeler-promote.yml` (2 references)
 6. `labeler-train.yml`
 
-**Merging these updates will upgrade the issue-labeler to use the new version.**
+**Merging these updates will upgrade the issue-labeler to use the new version.** See [Upgrade workflows to issue-labeler v1.0.1 (dotnet/issue-labeler#91)](https://github.com/dotnet/issue-labeler/pull/91) for an example of completing this step.
 
 ## Post-upgrade steps
 
