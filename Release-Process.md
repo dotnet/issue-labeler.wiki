@@ -1,5 +1,3 @@
-# Release Process
-
 The following process describes the steps of releasing a new version of the issue-labeler. The steps begin at the stage of the `main` branch containing what is desired to be marked as a new version of the workflows. The release process requires a few iterations can capturing multiple commit SHA values to ensure each release is fully pinned to a consistent state through each layer of the architecture.
 
 ## 1. Capture the SHA for the commit to be staged as a release
