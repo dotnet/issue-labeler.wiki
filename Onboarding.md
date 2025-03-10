@@ -341,6 +341,6 @@ From the Actions page, select **Labeler: Cache Retention** from the list of work
 
 The **Labeler: Predict Issue Labels** and **Labeler: Predict Pull Labels** workflows can be invoked manually through GitHub's Actions page, and they will also run automatically when new issues and pull requests are opened.
 
-When running manually, a comma-separated list of number ranges can be entered, or the field can be left empty to run prediction over all issues/pulls that do not have an appropriate label.
+When running manually, a comma-separated list of number ranges can be entered, or the field can be left empty to run prediction over all issues/pulls that do not have an appropriate label. After onboarding, if there are issues or pulls that have not already been labeled, these workflows can be run to fill in those gaps and test the results of the issue-labeler over new issues/pulls.
 
-After onboarding, if there are issues or pulls that have not already been labeled, these workflows can be run to fill in those gaps and test the results of the issue-labeler over new issues/pulls.
+When running bulk prediction jobs, be aware that GitHub's API Rate Limit will apply and cause requests for downloading issues/pulls and updating labels to fail. This may cause the job to fail or be delayed while a back-off retry strategy is applied (as of v1.0.2). Expect to be able to process about 2000 issues or pull requests per hour before the rate limit is reached.
