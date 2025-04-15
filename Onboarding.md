@@ -164,6 +164,11 @@ jobs:
 
 Predict labels for issues as they are opened in the repository. This workflow can also be triggered manually to label ranges of issue numbers.
 
+Configuration changes to be made to the reference example:
+
+1. `label_prefix`: Change the value to match the area label naming convention for the repository. The prefix must end in something other than a letter or number.
+2. `default_label`: Update the value or remove the line if the repository does not use a default label when no area can be predicted.
+
 ```yml
 name: "Labeler: Predict Issue Labels"
 
@@ -202,6 +207,12 @@ jobs:
 ### `/.github/workflows/labeler-predict-pulls.yml`
 
 Predict labels for pull requests as they are opened in the repository. This workflow can also be triggered manually to label ranges of pull request numbers.
+
+Configuration changes to be made to the reference example:
+
+1. `label_prefix`: Change the value to match the area label naming convention for the repository. The prefix must end in something other than a letter or number.
+2. `default_label`: Update the value or remove the line if the repository does not use a default label when no area can be predicted.
+
 
 ```yml
 name: "Labeler: Predict Pull Labels"
@@ -253,6 +264,10 @@ jobs:
 
 Restores the Predictor app and the prediction models from cache, failing if any of the cache entries is missing. This workflow should be called on a daily cron schedule.
 
+Configuration changes to be made to the reference example:
+
+1. `cron`: Change the minute and/or hour values (and the comment) to an arbitrary time (this is recommended by GitHub)
+
 ```yml
 name: "Labeler: Cache Retention"
 
@@ -292,7 +307,6 @@ jobs:
     with:
       rebuild: ${{ inputs.rebuild }}
 ```
-
 
 With the required GitHub Actions settings configured and the above workflows merged, the prediction workflows will begin trying to run each time a new issue or pull request is opened. Those workflows will fail until a model has been trained and promoted.
 
@@ -344,3 +358,7 @@ The **Labeler: Predict Issue Labels** and **Labeler: Predict Pull Labels** workf
 When running manually, a comma-separated list of number ranges can be entered, or the field can be left empty to run prediction over all issues/pulls that do not have an appropriate label. After onboarding, if there are issues or pulls that have not already been labeled, these workflows can be run to fill in those gaps and test the results of the issue-labeler over new issues/pulls.
 
 When running bulk prediction jobs, be aware that GitHub's API Rate Limit will apply and cause requests for downloading issues/pulls and updating labels to fail. This may cause the job to fail or be delayed while a back-off retry strategy is applied (as of v1.0.2). Expect to be able to process about 2000 issues or pull requests per hour before the rate limit is reached.
+
+## Offboarding from the legacy issue labeler
+
+Once the GitHub workflows are merged, models are trained, and predictions are occurring, the repository can be off-boarded from the legacy labeler app. Contact @jeffhandley for this step, as it requires updating the configuration of the legacy app. If both labelers are enabled at the same time for a repository, the first to take action will have its predicted label applied and the other labeler will no-op.

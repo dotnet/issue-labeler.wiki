@@ -1,3 +1,7 @@
+## Should labels be reviewed and refined before onboarding?
+
+If feasible, yes; but it's not essential. Because the new labeler can be easily retrained at any time, it's suggested to onboard first and retrain when time permits the effort of cleaning up existing labels. Training the models typically takes less than 30 minutes.
+
 ## When should models be retrained?
 
 Models should be retrained based on newly downloaded data when any of these conditions are true:
@@ -27,3 +31,6 @@ When [onboarding](https://github.com/dotnet/issue-labeler/wiki/Onboarding), the 
 * GitHub's [Security hardening for GitHub Actions](https://docs.github.com/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#using-third-party-actions) documentation recommends pinning to the commit SHA as the most secure approach, and we adhere to that guidance
 * The short SHA is not supported by GitHub in this context, and the full length SHA must be used
 
+## Does the new labeler apply the untriaged label?
+
+**No, it does not.** The legacy issue labeler had the optional configuration of applying the `untriaged` label to new issues, but very few repositories opted into that behavior. The recommended approach for automatically applying `untriaged` is to create a `dotnet-policy-service` configuration similar to the one at [dotnet-api-docs/.github/policies/untriaged-label.yml](https://github.com/dotnet/dotnet-api-docs/blob/main/.github/policies/untriaged-label.yml). Alternatively, a GitHub workflow can be authored to achieve the same functionality.
