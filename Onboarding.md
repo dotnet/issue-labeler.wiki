@@ -46,6 +46,9 @@ Configuration changes to be made to the reference example:
 By default, the workflow will save the new data and models into `staged` slots within the cache. The approach of training new models into a `staged` slot enables the new model to be tested without disrupting ongoing labeling in the repository. Once a new model is confirmed to meet expectations, it can be promoted to 'ACTIVE'.
 
 ```yml
+# Workflow template imported and updated from:
+# https://github.com/dotnet/issue-labeler/wiki/Onboarding
+#
 # Train the Issues and Pull Requests models for label prediction
 name: "Labeler: Training"
 
@@ -216,6 +219,9 @@ jobs:
 This workflow will promote issue and/or pull request models into the `ACTIVE` cache slot to be used by predictions. The approach of training new models into a `staged` slot enables the new model to be tested without disrupting ongoing labeling in the repository. Once a new model is confirmed to meet expectations, it can be promoted.
 
 ```yml
+# Workflow template imported and updated from:
+# https://github.com/dotnet/issue-labeler/wiki/Onboarding
+#
 # Promote a model from staging to 'ACTIVE', backing up the currently 'ACTIVE' model
 name: "Labeler: Promotion"
 
@@ -277,6 +283,9 @@ Configuration changes to be made to the reference example:
 2. `env: DEFAULT_LABEL`: Update the value or remove the line if the repository does not use a default label when no area can be predicted.
 
 ```yml
+# Workflow template imported and updated from:
+# https://github.com/dotnet/issue-labeler/wiki/Onboarding
+#
 # Predict labels for Issues using a trained model
 name: "Labeler: Predict (Issues)"
 
@@ -347,6 +356,9 @@ Configuration changes to be made to the reference example:
 
 
 ```yml
+# Workflow template imported and updated from:
+# https://github.com/dotnet/issue-labeler/wiki/Onboarding
+#
 # Predict labels for Pull Requests using a trained model
 name: "Labeler: Predict (Pulls)"
 
@@ -424,6 +436,9 @@ Configuration changes to be made to the reference example:
 1. `cron`: Change the minute and/or hour values (and the comment) to an arbitrary time (this is recommended by GitHub)
 
 ```yml
+# Workflow template imported and updated from:
+# https://github.com/dotnet/issue-labeler/wiki/Onboarding
+#
 # Regularly restore the prediction models from cache to prevent cache eviction
 name: "Labeler: Cache Retention"
 
@@ -511,7 +526,3 @@ The **Labeler: Predict (Issues)** and **Labeler: Predict (Pulls)** workflows can
 When running manually, a comma-separated list of number ranges can be entered, or the field can be left empty to run prediction over all issues/pulls that do not have an appropriate label. After onboarding, if there are issues or pulls that have not already been labeled, these workflows can be run to fill in those gaps and test the results of the Issue Labeler over new issues/pulls.
 
 When running bulk prediction jobs, be aware that GitHub's API Rate Limit will apply and cause requests for downloading issues/pulls and updating labels to fail. This may cause the job to fail or be delayed while a back-off retry strategy is applied. Expect to be able to process about 2000 issues or pull requests per hour before the rate limit is reached.
-
-## Offboarding from the legacy issue labeler
-
-Once the GitHub workflows are merged, models are trained, and predictions are occurring, the repository can be off-boarded from the legacy labeler app. Contact @jeffhandley for this step, as it requires updating the configuration of the legacy app. If both labelers are enabled at the same time for a repository, the first to take action will have its predicted label applied and the other labeler will no-op.
