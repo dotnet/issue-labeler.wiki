@@ -3,7 +3,7 @@ Repositories can onboard the Issue Labeler by configuring the necessary settings
 The reference workflow snippets on this page mirror the v2.1.0 reference workflows at [`dotnet/issue-labeler/.github/workflows`](https://github.com/dotnet/issue-labeler/tree/v2.1.0/.github/workflows). For organizations that prefer to start from packaged workflow templates instead of copy/paste, equivalent templates are also published in [`dotnet/.github/workflow-templates`](https://github.com/dotnet/.github/tree/main/workflow-templates) (those templates are updated independently of this wiki — see the wiki's [Release Process](https://github.com/dotnet/issue-labeler/wiki/Release-Process) page and the `dotnet/.github` repository for current status). The snippets here are intentionally pinned to a specific Issue Labeler version so consumers can compare against a stable reference.
 
 > [!IMPORTANT]
-> All `uses:` lines below pin to the v2.1.0 branch HEAD SHA `460bc0f9b7a7349547c8567d2ebf752453f044a1`. Always pin to a full-length commit SHA — short SHAs are not supported by GitHub Actions in this context, and tag references are not as secure. See the [FAQ](https://github.com/dotnet/issue-labeler/wiki/FAQ) for details.
+> All `uses:` lines below pin to the v2.1.0 release SHA `98f1d9b85686147ffdc155547cdd3469546c4e26` (the SHA advertised in the [v2.1.0 release body](https://github.com/dotnet/issue-labeler/releases/tag/v2.1.0-release), and the SHA the `v2.1.0-release` tag points to). Always pin to a full-length commit SHA — short SHAs are not supported by GitHub Actions in this context, and tag references are not as secure. See the [FAQ](https://github.com/dotnet/issue-labeler/wiki/FAQ) for details.
 
 ## Required GitHub Actions settings
 
@@ -144,7 +144,7 @@ jobs:
       issues: read
     steps:
       - name: "Download Issues"
-        uses: dotnet/issue-labeler/download@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/download@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: "issues"
           cache_key: ${{ env.CACHE_KEY }}
@@ -164,7 +164,7 @@ jobs:
       pull-requests: read
     steps:
       - name: "Download Pull Requests"
-        uses: dotnet/issue-labeler/download@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/download@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: "pulls"
           cache_key: ${{ env.CACHE_KEY }}
@@ -184,7 +184,7 @@ jobs:
       discussions: read
     steps:
       - name: "Download Discussions"
-        uses: dotnet/issue-labeler/download@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/download@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: "discussions"
           cache_key: ${{ env.CACHE_KEY }}
@@ -290,7 +290,7 @@ jobs:
       - check-issues-data
     steps:
       - name: "Train Model for Issues"
-        uses: dotnet/issue-labeler/train@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/train@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: "issues"
           data_cache_key: ${{ env.CACHE_KEY }}
@@ -305,7 +305,7 @@ jobs:
       - check-pulls-data
     steps:
       - name: "Train Model for Pull Requests"
-        uses: dotnet/issue-labeler/train@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/train@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: "pulls"
           data_cache_key: ${{ env.CACHE_KEY }}
@@ -320,7 +320,7 @@ jobs:
       - check-discussions-data
     steps:
       - name: "Train Model for Discussions"
-        uses: dotnet/issue-labeler/train@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/train@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: "discussions"
           data_cache_key: ${{ env.CACHE_KEY }}
@@ -336,7 +336,7 @@ jobs:
       - train-issues
     steps:
       - name: "Test Model for Issues"
-        uses: dotnet/issue-labeler/test@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/test@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: "issues"
           cache_key: ${{ env.CACHE_KEY }}
@@ -360,7 +360,7 @@ jobs:
       - train-pulls
     steps:
       - name: "Test Model for Pull Requests"
-        uses: dotnet/issue-labeler/test@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/test@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: "pulls"
           cache_key: ${{ env.CACHE_KEY }}
@@ -384,7 +384,7 @@ jobs:
       - train-discussions
     steps:
       - name: "Test Model for Discussions"
-        uses: dotnet/issue-labeler/test@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/test@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: "discussions"
           cache_key: ${{ env.CACHE_KEY }}
@@ -443,7 +443,7 @@ jobs:
       actions: write
     steps:
       - name: "Promote Model for Issues"
-        uses: dotnet/issue-labeler/promote@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/promote@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: "issues"
           staged_key: ${{ github.event.inputs.staged_key }}
@@ -456,7 +456,7 @@ jobs:
       actions: write
     steps:
       - name: "Promote Model for Pull Requests"
-        uses: dotnet/issue-labeler/promote@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/promote@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: "pulls"
           staged_key: ${{ github.event.inputs.staged_key }}
@@ -469,7 +469,7 @@ jobs:
       actions: write
     steps:
       - name: "Promote Model for Discussions"
-        uses: dotnet/issue-labeler/promote@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/promote@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: "discussions"
           staged_key: ${{ github.event.inputs.staged_key }}
@@ -540,7 +540,7 @@ jobs:
     steps:
       - name: "Restore issues model from cache"
         id: restore-model
-        uses: dotnet/issue-labeler/restore@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/restore@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: issues
           fail-on-cache-miss: ${{ !fromJSON(env.ALLOW_FAILURE) }}
@@ -550,7 +550,7 @@ jobs:
       - name: "Predict issue labels"
         id: prediction
         if: ${{ steps.restore-model.outputs.cache-hit == 'true' }}
-        uses: dotnet/issue-labeler/predict@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/predict@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           issues: ${{ github.event.inputs.issues || github.event.issue.number }}
           label_prefix: ${{ env.LABEL_PREFIX }}
@@ -641,7 +641,7 @@ jobs:
     steps:
       - name: "Restore pulls model from cache"
         id: restore-model
-        uses: dotnet/issue-labeler/restore@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/restore@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: pulls
           fail-on-cache-miss: ${{ !fromJSON(env.ALLOW_FAILURE) }}
@@ -651,7 +651,7 @@ jobs:
       - name: "Predict pull labels"
         id: prediction
         if: ${{ steps.restore-model.outputs.cache-hit == 'true' }}
-        uses: dotnet/issue-labeler/predict@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/predict@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           pulls: ${{ github.event.inputs.pulls || github.event.number }}
           label_prefix: ${{ env.LABEL_PREFIX }}
@@ -735,7 +735,7 @@ jobs:
     steps:
       - name: "Restore discussions model from cache"
         id: restore-model
-        uses: dotnet/issue-labeler/restore@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/restore@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: discussions
           fail-on-cache-miss: ${{ !fromJSON(env.ALLOW_FAILURE) }}
@@ -744,7 +744,7 @@ jobs:
 
       - name: "Predict discussion labels"
         if: ${{ steps.restore-model.outputs.cache-hit == 'true' }}
-        uses: dotnet/issue-labeler/predict@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+        uses: dotnet/issue-labeler/predict@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           discussions: ${{ github.event.inputs.discussions || github.event.discussion.number }}
           label_prefix: ${{ env.LABEL_PREFIX }}
@@ -801,7 +801,7 @@ jobs:
       matrix:
         type: ["issues", "pulls", "discussions"]
     steps:
-      - uses: dotnet/issue-labeler/restore@460bc0f9b7a7349547c8567d2ebf752453f044a1 # v2.1.0
+      - uses: dotnet/issue-labeler/restore@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
           type: ${{ matrix.type }}
           cache_key: ${{ env.CACHE_KEY }}

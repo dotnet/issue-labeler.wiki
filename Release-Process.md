@@ -12,7 +12,7 @@ The branch name should match the version to be released.
 The release workflow publishes the `predictor` app image to GitHub's docker registry and updates the Issue Labeler's Actions that can be referenced by other repositories to encode the image's SHA. Those updated actions will be committed and pushed to the `vX.Y.Z` branch.
 
 > [!IMPORTANT]
-> The commit produced by the Release action lands on the `vX.Y.Z` **branch**, advancing its HEAD. The SHA of that branch-HEAD commit is the one consumers must pin to in their `uses:` lines. The release **tag** (created in the next step) points to a separate merge commit and has a different SHA. Consumers should never pin to the tag SHA — always use the branch HEAD SHA shown in the release body. See ["The release tag SHA differs from the branch HEAD SHA"](#the-release-tag-sha-differs-from-the-branch-head-sha) below for details.
+> The commit produced by the Release action lands on the `vX.Y.Z` **branch**, advancing its HEAD. The SHA of that commit — advertised in every `uses:` line of the release body and pointed to by the `vX.Y.Z-release` tag — is what consumers must pin to in their `uses:` lines. After publishing, the branch HEAD may advance further with post-release maintenance commits (for example, repinning the in-repo workflow templates to the just-released SHA); the release-body SHA remains canonical. See ["The release-body SHA, the release tag, and the branch HEAD"](#the-release-body-sha-the-release-tag-and-the-branch-head) below for details.
 
 ## Create a GitHub Release
 
@@ -63,18 +63,19 @@ grep -rIn 'dotnet/issue-labeler/[a-z]\+@' .github/workflows \
 
 Past patch cycles have produced situations where the release body advertised one SHA while the workflow templates were pinned to a different SHA. This check catches that class of mistake before consumers copy the wrong reference.
 
-## The release tag SHA differs from the branch HEAD SHA
+## The release-body SHA, the release tag, and the branch HEAD
 
-When GitHub creates the release using "Target: `vX.Y.Z`", it generates a **merge commit** that becomes the target of the `vX.Y.Z-release` tag. That merge commit has a different SHA from the `vX.Y.Z` branch HEAD.
+Three related-but-distinct SHAs are associated with a release:
 
-* **`vX.Y.Z` branch HEAD** — the canonical SHA to pin to. This is what the release body advertises and what every `uses:` line in this wiki references.
-* **`vX.Y.Z-release` tag** — points to the merge commit created when the release was published. **Do not pin to this SHA.**
+* **Release-body SHA** — the SHA advertised in every `uses:` line of the GitHub release body. **This is the canonical SHA consumers must pin to.** It's also what every `uses:` line in this wiki references.
+* **`vX.Y.Z-release` tag** — a lightweight tag placed on the release-body SHA. The tag and the release-body SHA always match.
+* **`vX.Y.Z` branch HEAD** — at the moment of release this matches the release-body SHA. After publishing, the branch HEAD typically advances by at least one post-release maintenance commit (for example, a "Repin labeler workflows to latest `vX.Y.Z` SHA" commit that updates the in-repo workflow templates to reference the just-released SHA). **Do not pin to the branch HEAD** — pin to the release-body SHA.
 
-For v2.1.0 these two SHAs are concretely:
+For v2.1.0 these SHAs are concretely:
 
-| Ref | SHA |
-|---|---|
-| `v2.1.0` branch HEAD | `460bc0f9b7a7349547c8567d2ebf752453f044a1` |
-| `v2.1.0-release` tag (merge commit) | `4f6f91ffc62ec248f8f538a6d222eebe7a95a460` |
+| Ref | SHA | Pin? |
+|---|---|---|
+| Release body / `v2.1.0-release` tag | `98f1d9b85686147ffdc155547cdd3469546c4e26` | ✅ Yes |
+| `v2.1.0` branch HEAD | `dedab068d5b2fcc6f85fee4ea9e9be79c3f12449` | ❌ No (post-release maintenance) |
 
-If a post-release patch is required (for example, to fix a workflow template), commit the change to the `vX.Y.Z` branch (which advances the branch HEAD), update the release body's `uses:` lines to the new branch-HEAD SHA, and re-run the SHA-consistency check above. The release tag does not need to be moved.
+If a post-release patch is required (for example, to fix a workflow template), commit the change to the `vX.Y.Z` branch, move the `vX.Y.Z-release` tag and update the release body's `uses:` lines to reference the new SHA, re-run the SHA-consistency check above, and update the wiki's [Onboarding](https://github.com/dotnet/issue-labeler/wiki/Onboarding) snippets to match.
