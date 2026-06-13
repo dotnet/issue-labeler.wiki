@@ -7,8 +7,6 @@ The branch name should match the version to be released.
 ## Run the 'Release' Action
 
 * Choose the `vX.Y.Z` branch created.
-* _Optionally_ add additional tags to apply to the published Docker container image.
-    * **The ref name (the selected branch) is added automatically**
 * Click 'Run Workflow'
 
 Once this workflow run is completed, the `vX.Y.Z` branch contains an updated version of the Issue Labeler's Actions that can be referenced by other repositories, with this branch pinned to the published Docker Container Image for the `predictor` app.
