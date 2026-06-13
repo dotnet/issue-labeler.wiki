@@ -7,13 +7,13 @@ If feasible, yes; but it's not essential. Because the labeler can be easily retr
 Models should be retrained based on newly downloaded data when any of these conditions are true:
 
 1. Existing labels have been deleted, renamed, or otherwise modified such that prediction labels are stale
-2. New labels have been created and applied to issues/pulls, and it's desired for those labels to begin getting predicted
-3. The repository has gained a high volume of issues/pulls compared to when it was trained, and prediction accuracy is low
+2. New labels have been created and applied to issues, pulls, and/or discussions, and it's desired for those labels to begin getting predicted
+3. The repository has gained a high volume of issues, pulls, and/or discussions compared to when it was trained, and prediction accuracy is low
 4. The predicted labels are not meeting expectations for any other reason
 
 If a model is not retrained under these circumstances:
 
-1. A label that has been deleted or renamed can be predicted again, which results in recreating the label automatically
+1. A label that has been deleted will no longer be applied — and because the recommended workflow templates do not grant label-creation permissions, **prediction jobs will fail with an error when they attempt to apply a deleted label that the model still predicts**. The fix is either to recreate the missing label, restore the label by name, or retrain so the deleted label is no longer in the model. (See also: [Will the labeler create new labels?](#will-the-labeler-create-new-labels))
 2. New labels will not be predicted
 3. Prediction accuracy degrades over time
 
@@ -33,7 +33,7 @@ When [onboarding](https://github.com/dotnet/issue-labeler/wiki/Onboarding), the 
 
 ## Will the labeler create new labels?
 
-**No, it will not.** The labeler will only predict labels that exist in the trained model, and the recommended workflow templates do not provide permissions for the actions to create new labels. If a predicted label has been deleted, the prediction job will fail.
+**No, it will not.** The labeler will only predict labels that exist in the trained model, and the recommended workflow templates do not provide permissions for the actions to create new labels. **This is by design.** If a predicted label has been deleted, the prediction job will fail when it attempts to apply that label; the fix is either to recreate the label, retrain the model so the deleted label is no longer predicted, or filter the affected label out of the model's predictions.
 
 ## Does the labeler apply the untriaged label?
 
