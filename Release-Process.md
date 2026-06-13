@@ -9,7 +9,7 @@ The branch name should match the version to be released.
 * Choose the `vX.Y.Z` branch created.
 * Click 'Run Workflow'
 
-Once this workflow run is completed, the `vX.Y.Z` branch contains an updated version of the Issue Labeler's Actions that can be referenced by other repositories, with this branch pinned to the published Docker Container Image for the `predictor` app.
+The release workflow publishes the `predictor` app image to GitHub's docker registry and updates the Issue Labeler's Actions that can be referenced by other repositories to encode the image's SHA. Those updated actions will be committed and pushed to the vX.Y.Z branch.
 
 ## Create a GitHub Release
 
