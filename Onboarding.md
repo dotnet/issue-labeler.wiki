@@ -566,7 +566,7 @@ jobs:
 
 ### `/.github/workflows/labeler-predict-pulls.yml`
 
-Predict labels for pull requests as they are opened in the repository. A scheduled run every 5 minutes also labels open pull requests that were missed (for example, when the `pull_request_target` run fails). This workflow can also be triggered manually to perform labeling in bulk using ranges of pull request numbers, or for all open pull requests that need labels.
+Predict labels for pull requests as they are opened in the repository. This workflow can also be triggered manually to perform labeling in bulk using ranges of pull request numbers.
 
 Configuration changes to be made to the reference example:
 
@@ -595,18 +595,12 @@ on:
   pull_request_target:
     types: opened
 
-  # Poll for open pull requests that still need labels every 5 minutes, as a fallback
-  # for pull requests that were not labeled when they were opened
-  schedule:
-    - cron: "*/5 * * * *"
-
   # Allow dispatching the workflow via the Actions UI, specifying ranges of numbers
-  # If no pull request numbers are provided, all open pull requests that need labels are processed
   workflow_dispatch:
     inputs:
       pulls:
-        description: "Pull Request Numbers (comma-separated list of ranges). Leave empty to process all open pull requests that need labels."
-        required: false
+        description: "Pull Request Numbers (comma-separated list of ranges)."
+        required: true
       dry_run:
         description: "Run in dry-run mode for manual dispatches. Defaults to 'false'."
         required: false
@@ -620,10 +614,11 @@ on:
 permissions: {}
 
 env:
-  # When triggered by 'pull_request_target', tolerate per-prediction failures so the workflow
-  # does not appear red on the PR or block merge. Scheduled and manual runs must fail visibly,
-  # and a failed scheduled run keeps the poll cursor from advancing past missed PRs.
-  ALLOW_FAILURE: ${{ github.event_name == 'pull_request_target' }}
+  # When triggered automatically by the 'pull_request_target: opened' event, allow per-prediction
+  # failures to be tolerated so the workflow does not appear red on the Actions list or block PR merge.
+  # When triggered manually via workflow_dispatch (typically for bulk labeling), do
+  # not tolerate failures so the operator can see and address them.
+  ALLOW_FAILURE: ${{ github.event_name != 'workflow_dispatch' }}
 
   LABEL_PREFIX: "area-"
   THRESHOLD: ${{ vars.ISSUE_LABELER_PREDICTION_THRESHOLD_PULLS || vars.ISSUE_LABELER_PREDICTION_THRESHOLD || '0.15' }}
@@ -636,46 +631,9 @@ env:
   EXCLUDED_AUTHORS: ""
 
 jobs:
-  poll-pull-requests:
-    # Poll on schedule, or on manual dispatch without pull request numbers
-    # Do not automatically run the workflow on forked repositories
-    if: ${{ (github.event_name == 'schedule' && !github.event.repository.fork) || (github.event_name == 'workflow_dispatch' && github.event.inputs.pulls == '') }}
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      pull-requests: read
-    outputs:
-      pulls: ${{ steps.get-pulls.outputs.pulls }}
-    steps:
-      - name: "Get open pull requests needing labels"
-        id: get-pulls
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          WORKFLOW: ${{ github.workflow }}
-        run: |
-          # Scheduled runs only look at pull requests updated since the last successful scheduled run started (with 5 minutes of overlap)
-          # Manual runs and the first scheduled run look at all open pull requests
-          search=""
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-            last_run=$(gh run list --workflow "$WORKFLOW" --event schedule --status success --limit 1 --json createdAt --jq '.[0].createdAt // empty')
-            if [ -n "$last_run" ]; then
-              search="updated:>=$(date -u -d "$last_run - 5 minutes" +"%Y-%m-%dT%H:%M:%SZ")"
-            fi
-          fi
-
-          echo "Searching open pull requests: ${search:-all}"
-          pulls=$(gh pr list --state open --limit 1000 --search "$search" --json number,labels \
-            --jq '[.[] | select(.labels | map(.name) | any(startswith(env.LABEL_PREFIX)) | not) | .number] | join(",")')
-
-          echo "Pull requests needing labels: $pulls"
-          echo "pulls=$pulls" >> "$GITHUB_OUTPUT"
-
   predict-pull-label:
-    needs: poll-pull-requests
-    # Run even when polling is skipped, but only when there are pull requests to label
-    # Do not automatically run the workflow on forked repositories
-    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || !github.event.repository.fork) && (github.event.inputs.pulls || needs.poll-pull-requests.outputs.pulls || github.event.number) }}
+    # Do not automatically run the workflow when the event source is a fork
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.repository.fork }}
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -695,7 +653,7 @@ jobs:
         if: ${{ steps.restore-model.outputs.cache-hit == 'true' }}
         uses: dotnet/issue-labeler/predict@98f1d9b85686147ffdc155547cdd3469546c4e26 # v2.1.0
         with:
-          pulls: ${{ github.event.inputs.pulls || needs.poll-pull-requests.outputs.pulls || github.event.number }}
+          pulls: ${{ github.event.inputs.pulls || github.event.number }}
           label_prefix: ${{ env.LABEL_PREFIX }}
           threshold: ${{ env.THRESHOLD }}
           default_label: ${{ env.DEFAULT_LABEL }}
