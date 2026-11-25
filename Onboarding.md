@@ -620,11 +620,10 @@ on:
 permissions: {}
 
 env:
-  # When triggered automatically by the 'pull_request_target: opened' event, allow per-prediction
-  # failures to be tolerated so the workflow does not appear red on the Actions list or block PR merge.
-  # When triggered manually via workflow_dispatch (typically for bulk labeling), do
-  # not tolerate failures so the operator can see and address them.
-  ALLOW_FAILURE: ${{ github.event_name != 'workflow_dispatch' }}
+  # When triggered by 'pull_request_target', tolerate per-prediction failures so the workflow
+  # does not appear red on the PR or block merge. Scheduled and manual runs must fail visibly,
+  # and a failed scheduled run keeps the poll cursor from advancing past missed PRs.
+  ALLOW_FAILURE: ${{ github.event_name == 'pull_request_target' }}
 
   LABEL_PREFIX: "area-"
   THRESHOLD: ${{ vars.ISSUE_LABELER_PREDICTION_THRESHOLD_PULLS || vars.ISSUE_LABELER_PREDICTION_THRESHOLD || '0.15' }}
