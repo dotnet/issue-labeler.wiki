@@ -1,6 +1,6 @@
 ## Disabling Issue Labeler
 
-If a repository gets into a bad state, the Issue Labeler workflows can be disabled using GitHub's Actions UI. This should only apply to the **Labeler: Predict (Issues)**, **Labeler: Predict (Pulls)**, and (when configured) **Labeler: Predict (Discussions)** workflows, as they are automatically triggered as issues are opened, pull requests are opened, and discussions are created.
+If a repository gets into a bad state, the Issue Labeler workflows can be disabled using GitHub's Actions UI. This should only apply to the **Labeler: Predict (Issues)**, **Labeler: Predict (Pulls)**, and (when configured) **Labeler: Predict (Discussions)** workflows, as they are automatically triggered as issues are opened, pull requests are opened, and discussions are created. **Labeler: Predict (Pulls)** also has a five-minute polling schedule. Disabling it stops future scheduled polls.
 
 If prediction is failing, go to the Actions page for the repository and select each of these workflows from the list on the left. Once selected, use the **···** button next to the "Filter workflow runs" text box in the upper-right of the page, and click **Disable Workflow**.
 
